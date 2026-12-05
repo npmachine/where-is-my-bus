@@ -25,6 +25,7 @@ Rails가 그 이벤트를 받아 "버스가 어느 정류장에 있는가"를 �
 | `Trip` 시작·종료 | 없음 — Traccar를 부르지 않는다 | `TripStarter`, `TripFinisher` |
 
 모든 등록·삭제는 Rails 변경과 Traccar 호출을 한 트랜잭션으로 묶는다. Traccar가 실패하면 Rails 변경도 취소된다.
+노선의 정차 순서만 바꿀 때는 그룹과 Geofence의 연결이 그대로이므로 Traccar를 호출하지 않는다.
 운전자의 운행 시작·종료는 Traccar를 부르지 않으므로 Traccar 장애와 무관하게 동작한다.
 
 ## 이벤트 흐름

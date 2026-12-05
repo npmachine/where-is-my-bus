@@ -21,7 +21,9 @@ Rails.application.routes.draw do
 
     resources :routes do
       member { post :sync_group }
-      resources :route_stops, only: %i[create destroy]
+      resources :route_stops, only: %i[create destroy] do
+        patch :move, on: :member
+      end
       resources :bus_assignments, only: %i[create destroy]
     end
     resources :stops do

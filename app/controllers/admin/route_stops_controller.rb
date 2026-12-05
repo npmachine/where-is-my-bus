@@ -1,7 +1,8 @@
 module Admin
-  # 노선에 정류장을 추가/제거한다. 정차 순서는 추가할 때 입력하고, 바꾸려면 제거 후 다시 추가한다
-  # (순서 재배열은 docs/future-improvements.md 11번).
+  # 노선의 정류장 추가·제거와 정차 순서 변경을 처리한다.
   class RouteStopsController < BaseController
+    MOVE_OFFSETS = { "up" => -1, "down" => 1 }.freeze
+
     before_action :set_route
 
     def create
@@ -19,6 +20,19 @@ module Admin
         redirect_to admin_route_path(@route), notice: "정류장을 노선에서 제거했습니다.", status: :see_other
       else
         redirect_to admin_route_path(@route), alert: "제거할 수 없습니다: #{result.error}", status: :see_other
+      end
+    end
+
+    def move
+      offset = MOVE_OFFSETS.fetch(params.expect(:direction)) { raise ActionController::BadRequest }
+
+      case RouteStopReorder.call(@route, params[:id], offset)
+      when :moved
+        redirect_to admin_route_path(@route), notice: "정차 순서를 변경했습니다.", status: :see_other
+      when :running
+        redirect_to admin_route_path(@route), alert: "운행 중에는 정차 순서를 변경할 수 없습니다.", status: :see_other
+      else
+        redirect_to admin_route_path(@route), alert: "정류장을 더 옮길 수 없습니다.", status: :see_other
       end
     end
 

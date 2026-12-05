@@ -38,16 +38,33 @@
   <% if @route_stops.empty? %>
     <p class="text-sm text-gray-400">노선에 추가된 정류장이 없습니다.</p>
   <% else %>
+    <% if @route_running %>
+      <p class="text-sm text-gray-500">운행 중에는 정차 순서를 변경할 수 없습니다.</p>
+    <% end %>
     <ol class="divide-y divide-gray-100">
-      <% @route_stops.each do |route_stop| %>
+      <% @route_stops.each_with_index do |route_stop, index| %>
         <li class="flex items-center justify-between py-2">
           <div class="flex items-center gap-3">
             <span class="w-8 text-center text-xs text-gray-400"><%= route_stop.sequence %></span>
             <%= link_to route_stop.stop.name, admin_stop_path(route_stop.stop), class: "font-medium text-sm hover:underline" %>
           </div>
-          <%= button_to "제거", admin_route_route_stop_path(@route, route_stop), method: :delete,
-                form: { data: { turbo_confirm: "노선에서 제거하시겠습니까?" }, class: "inline" },
-                class: "text-red-500 hover:text-red-700 text-sm" %>
+          <div class="flex items-center gap-3">
+            <% unless @route_running %>
+              <% if index.positive? %>
+                <%= button_to "위로", move_admin_route_route_stop_path(@route, route_stop), method: :patch,
+                      params: { direction: "up" }, aria: { label: "#{route_stop.stop.name} 위로 이동" },
+                      class: "text-sm text-indigo-600 hover:underline" %>
+              <% end %>
+              <% if index < @route_stops.size - 1 %>
+                <%= button_to "아래로", move_admin_route_route_stop_path(@route, route_stop), method: :patch,
+                      params: { direction: "down" }, aria: { label: "#{route_stop.stop.name} 아래로 이동" },
+                      class: "text-sm text-indigo-600 hover:underline" %>
+              <% end %>
+            <% end %>
+            <%= button_to "제거", admin_route_route_stop_path(@route, route_stop), method: :delete,
+                  form: { data: { turbo_confirm: "노선에서 제거하시겠습니까?" }, class: "inline" },
+                  class: "text-red-500 hover:text-red-700 text-sm" %>
+          </div>
         </li>
       <% end %>
     </ol>
@@ -61,7 +78,6 @@
             class: "flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500" %>
       <%= f.submit "추가", class: "px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 cursor-pointer" %>
     <% end %>
-    <p class="text-xs text-gray-400">정차 순서를 바꾸려면 정류장을 제거한 뒤 원하는 순서로 다시 추가하세요.</p>
   <% else %>
     <p class="pt-3 border-t border-gray-100 text-sm text-gray-400">
       추가할 수 있는 정류장이 없습니다. <%= link_to "정류장 추가", new_admin_stop_path, class: "text-indigo-600 underline" %>
