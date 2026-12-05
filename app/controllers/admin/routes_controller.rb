@@ -9,6 +9,7 @@ module Admin
 
     def show
       @route_stops = @route.route_stops.includes(:stop)
+      @route_running = @route.trips.active.exists?
       @regions = @route.regions.includes(Route::PRELOAD_ANCESTORS)
       @candidate_stops = Stop.where.not(id: @route.stop_ids).ordered
       @next_sequence = (@route_stops.map(&:sequence).max || 0) + 1
